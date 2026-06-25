@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "name": "Organise into Stacks",
+  "formElements": [
+    {
+      "type": "message",
+      "message": "Configure your Organise into Stacks interaction below. Add your stacks first, then add your items and assign each to a stack.",
+      "appearance": "info"
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Instructions",
+      "expandable": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "title",
+          "label": "Title",
+          "labelPosition": "top",
+          "placeholder": "e.g. Types of Medical Consent",
+          "helperText": "Shown at the top of the interaction"
+        },
+        {
+          "type": "textarea-input",
+          "formKey": "instructions",
+          "label": "Instructions",
+          "labelPosition": "top",
+          "rows": 2,
+          "placeholder": "e.g. Sort each scenario into the correct type of consent.",
+          "helperText": "Brief instructions for the learner"
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Stacks",
+      "expandable": false,
+      "formElements": [
+        {
+          "type": "message",
+          "message": "Add as many stacks as you need. The stack label is used to match items — make sure each item's correct stack label matches exactly (case-insensitive).",
+          "appearance": "neutral"
+        },
+        {
+          "type": "collection-manager",
+          "formKey": "stacks",
+          "itemSingularLabel": "Stack",
+          "itemPluralLabel": "Stacks",
+          "itemTitleProperty": "label",
+          "itemEditorFormElements": [
+            {
+              "type": "text-input",
+              "formKey": "label",
+              "label": "Stack label",
+              "labelPosition": "top",
+              "placeholder": "e.g. Written"
+            },
+            {
+              "type": "color-input",
+              "formKey": "colour",
+              "label": "Accent colour",
+              "labelPosition": "top",
+              "isClearColorAvailable": true,
+              "helperText": "Optional — tints the stack border and label"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Items (Pogs)",
+      "expandable": false,
+      "formElements": [
+        {
+          "type": "message",
+          "message": "Add each item card (pog). Set the Stack label to exactly match a stack name above.",
+          "appearance": "neutral"
+        },
+        {
+          "type": "collection-manager",
+          "formKey": "items",
+          "itemSingularLabel": "Item",
+          "itemPluralLabel": "Items",
+          "itemTitleProperty": "label",
+          "itemEditorFormElements": [
+            {
+              "type": "richtext-input",
+              "formKey": "label",
+              "label": "Item text",
+              "labelPosition": "top"
+            },
+            {
+              "type": "text-input",
+              "formKey": "stackLabel",
+              "label": "Correct stack",
+              "labelPosition": "top",
+              "placeholder": "e.g. Written",
+              "helperText": "Must match a stack label exactly (case-insensitive)"
+            },
+            {
+              "type": "color-input",
+              "formKey": "colour",
+              "label": "Pog colour",
+              "labelPosition": "top",
+              "isClearColorAvailable": true,
+              "helperText": "Optional pastel background for this pog"
+            },
+            {
+              "type": "asset-input",
+              "formKey": "image",
+              "label": "Image (optional)",
+              "accept": "image/*",
+              "helperText": "Replaces the text label with an image on the pog"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Appearance",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "selector-input",
+          "formKey": "pogSize",
+          "label": "Pog size",
+          "labelPosition": "top",
+          "helperText": "Controls the size of item tokens on the play field.",
+          "options": [
+            { "label": "Small", "value": "small" },
+            { "label": "Medium", "value": "medium" },
+            { "label": "Large", "value": "large" }
+          ]
+        },
+        {
+          "type": "selector-input",
+          "formKey": "pogShape",
+          "label": "Pog shape",
+          "labelPosition": "top",
+          "helperText": "Circle gives the classic round pog. Square gives soft square corners to match the stacks.",
+          "options": [
+            { "label": "Circle", "value": "circle" },
+            { "label": "Square", "value": "square" }
+          ]
+        },
+        {
+          "type": "toggle-input",
+          "formKey": "soundEnabled",
+          "label": "Sound effects",
+          "helperText": "When off, all sounds are silenced and the audio toggle button is hidden"
+        },
+        {
+          "type": "color-input",
+          "formKey": "bgColour",
+          "label": "Background colour",
+          "labelPosition": "top",
+          "isClearColorAvailable": true,
+          "helperText": "Sets the play area background. Leave blank for the default warm tan."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Scoring",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "toggle-input",
+          "formKey": "timerEnabled",
+          "label": "Countdown timer",
+          "helperText": "Show a countdown clock — when it reaches zero the game ends"
+        },
+        {
+          "type": "number-input",
+          "formKey": "timerSeconds",
+          "label": "Timer duration (seconds)",
+          "labelPosition": "top",
+          "helperText": "e.g. 60 for 1 minute, 120 for 2 minutes",
+          "minValue": 10,
+          "visibilityCondition": {
+            "operator": "and",
+            "conditions": [
+              {
+                "fieldPath": "$form.timerEnabled",
+                "fieldType": "boolean",
+                "condition": {
+                  "operator": "eq",
+                  "matchValue": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "selector-input",
+          "formKey": "scoringMode",
+          "label": "Scoring mode",
+          "labelPosition": "top",
+          "helperText": "Check as you go gives instant feedback on each drop. Check on submit reveals all results when the learner clicks Check.",
+          "options": [
+            { "label": "Check as you go", "value": "check-as-you-go" },
+            { "label": "Check on submit", "value": "check-on-submit" }
+          ]
+        },
+        {
+          "type": "toggle-input",
+          "formKey": "allowRetry",
+          "label": "Allow retry",
+          "helperText": "Shows a Retry button so learners can reset and try again"
+        },
+        {
+          "type": "toggle-input",
+          "formKey": "showScore",
+          "label": "Show score counter",
+          "helperText": "+100 for a correct drop, −50 for incorrect. Animates like a pinball machine."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Feedback messages",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "completeText",
+          "label": "Success message",
+          "labelPosition": "top",
+          "placeholder": "e.g. You've correctly classified all items!",
+          "helperText": "Shown in the completion overlay when all items are correctly sorted"
+        },
+        {
+          "type": "text-input",
+          "formKey": "failText",
+          "label": "Fail message",
+          "labelPosition": "top",
+          "placeholder": "e.g. Some stacks have incorrect items — try rearranging them.",
+          "helperText": "Shown in check-on-submit mode when one or more items are in the wrong stack"
+        }
+      ]
+    }
+  ]
+}

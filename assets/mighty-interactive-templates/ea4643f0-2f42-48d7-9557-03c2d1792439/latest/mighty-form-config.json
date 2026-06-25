@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "name": "Confidence Scale",
+  "formElements": [
+    {
+      "type": "message",
+      "message": "Configure the content of the confidence scale. Scale levels and their corresponding feedback are managed in the section below.",
+      "appearance": "info"
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Introduction text",
+      "expandable": false,
+      "formElements": [
+        {
+          "type": "text-input",
+          "formKey": "label",
+          "label": "Title",
+          "placeholder": "e.g. Reflection 4/4…",
+          "labelPosition": "top",
+          "helperText": "Displayed in bold above the question. Leave empty to hide."
+        },
+        {
+          "type": "richtext-input",
+          "formKey": "question",
+          "label": "Question",
+          "placeholder": "In your view, to what extent…",
+          "labelPosition": "top",
+          "inputMinHeight": "80px"
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Scale levels",
+      "expandable": false,
+      "formElements": [
+        {
+          "type": "message",
+          "message": "Add between 3 and 7 levels. Each level has a button label and feedback displayed after selection.",
+          "appearance": "neutral"
+        },
+        {
+          "type": "message",
+          "message": "⚠️ Minimum 3 levels required. Below this threshold, the activity will display the default levels.",
+          "appearance": "warn"
+        },
+        {
+          "type": "toggle-input",
+          "formKey": "showSlider",
+          "label": "Show slider",
+          "helperText": "If enabled, the horizontal slider and marker are displayed."
+        },
+        {
+          "type": "toggle-input",
+          "formKey": "enableFeedback",
+          "label": "Enable feedback",
+          "helperText": "If enabled, a feedback text is displayed after a level is selected."
+        },
+        {
+          "type": "collection-manager",
+          "formKey": "scaleItems",
+          "itemSingularLabel": "Level",
+          "itemPluralLabel": "Levels",
+          "itemTitleProperty": "chipLabel",
+          "itemEditorFormElements": [
+            {
+              "type": "text-input",
+              "formKey": "chipLabel",
+              "label": "Button label",
+              "placeholder": "e.g. Not at all",
+              "labelPosition": "top"
+            },
+            {
+              "type": "richtext-input",
+              "formKey": "feedback",
+              "label": "Feedback",
+              "placeholder": "Text displayed when this level is selected…",
+              "labelPosition": "top",
+              "inputMinHeight": "80px"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Styling",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "panel",
+          "headerTitle": "Title",
+          "expandable": true,
+          "collapsed": true,
+          "formElements": [
+            {
+              "type": "selector-input",
+              "formKey": "fontLabel",
+              "label": "Title font",
+              "labelPosition": "top",
+              "helperText": "Choose a font or use the Rise theme font. Default: inherited.",
+              "options": [
+                { "label": "Rise theme (inherited)", "value": "inherit" },
+                { "label": "Montserrat", "value": "Montserrat" },
+                { "label": "Open Sans", "value": "Open Sans" },
+                { "label": "Lato", "value": "Lato" },
+                { "label": "Roboto", "value": "Roboto" },
+                { "label": "Nunito", "value": "Nunito" },
+                { "label": "Poppins", "value": "Poppins" },
+                { "label": "Inter", "value": "Inter" }
+              ]
+            },
+            {
+              "type": "slider",
+              "formKey": "sizeLabel",
+              "label": "Title size (rem)",
+              "labelPosition": "top",
+              "minValue": 1,
+              "maxValue": 5,
+              "stepSize": 0.1,
+              "maxFractionDigits": 1,
+              "helperText": "Size in rem (10px base). Default: 2.4."
+            },
+            {
+              "type": "selector-input",
+              "formKey": "weightLabel",
+              "label": "Title weight",
+              "labelPosition": "top",
+              "helperText": "Font weight of the title text. Default: Bold (700).",
+              "options": [
+                { "label": "Light (300)", "value": "300" },
+                { "label": "Normal (400)", "value": "400" },
+                { "label": "Semi-bold (600)", "value": "600" },
+                { "label": "Bold (700)", "value": "700" },
+                { "label": "Extra bold (800)", "value": "800" }
+              ]
+            },
+            {
+              "type": "color-input",
+              "formKey": "colorLabel",
+              "label": "Title colour",
+              "labelPosition": "top",
+              "helperText": "Colour of the title text.",
+              "isClearColorAvailable": true
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "headerTitle": "Question",
+          "expandable": true,
+          "collapsed": true,
+          "formElements": [
+            {
+              "type": "selector-input",
+              "formKey": "fontQuestion",
+              "label": "Question font",
+              "labelPosition": "top",
+              "helperText": "Font for the question text (below the title). Default: inherited, 1.8 rem.",
+              "options": [
+                { "label": "Rise theme (inherited)", "value": "inherit" },
+                { "label": "Montserrat", "value": "Montserrat" },
+                { "label": "Open Sans", "value": "Open Sans" },
+                { "label": "Lato", "value": "Lato" },
+                { "label": "Roboto", "value": "Roboto" },
+                { "label": "Nunito", "value": "Nunito" },
+                { "label": "Poppins", "value": "Poppins" },
+                { "label": "Inter", "value": "Inter" }
+              ]
+            },
+            {
+              "type": "slider",
+              "formKey": "sizeQuestion",
+              "label": "Question font size (rem)",
+              "labelPosition": "top",
+              "minValue": 1,
+              "maxValue": 5,
+              "stepSize": 0.1,
+              "maxFractionDigits": 1,
+              "helperText": "Size in rem (10px base). Default: 1.8."
+            },
+            {
+              "type": "color-input",
+              "formKey": "colorQuestionText",
+              "label": "Question text colour",
+              "labelPosition": "top",
+              "helperText": "Colour of the question body text (below the title). Default: #000000.",
+              "isClearColorAvailable": true
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "headerTitle": "Feedback",
+          "expandable": true,
+          "collapsed": true,
+          "formElements": [
+            {
+              "type": "selector-input",
+              "formKey": "fontFeedback",
+              "label": "Feedback font",
+              "labelPosition": "top",
+              "helperText": "Font for the feedback text. Default: inherited, 1.8 rem.",
+              "options": [
+                { "label": "Rise theme (inherited)", "value": "inherit" },
+                { "label": "Montserrat", "value": "Montserrat" },
+                { "label": "Open Sans", "value": "Open Sans" },
+                { "label": "Lato", "value": "Lato" },
+                { "label": "Roboto", "value": "Roboto" },
+                { "label": "Nunito", "value": "Nunito" },
+                { "label": "Poppins", "value": "Poppins" },
+                { "label": "Inter", "value": "Inter" }
+              ]
+            },
+            {
+              "type": "slider",
+              "formKey": "sizeText",
+              "label": "Feedback font size (rem)",
+              "labelPosition": "top",
+              "minValue": 1,
+              "maxValue": 5,
+              "stepSize": 0.1,
+              "maxFractionDigits": 1,
+              "helperText": "Size in rem (10px base). Default: 1.8."
+            },
+            {
+              "type": "color-input",
+              "formKey": "colorFeedbackText",
+              "label": "Feedback text colour",
+              "labelPosition": "top",
+              "helperText": "Colour of the text shown in the feedback box. Default: #000000.",
+              "isClearColorAvailable": true
+            },
+            {
+              "type": "color-input",
+              "formKey": "colorFeedbackBg",
+              "label": "Background colour",
+              "labelPosition": "top",
+              "helperText": "Background of the feedback area.",
+              "isClearColorAvailable": true
+            },
+            {
+              "type": "color-input",
+              "formKey": "colorBlue",
+              "label": "Left border colour",
+              "labelPosition": "top",
+              "helperText": "Left border of the feedback box.",
+              "isClearColorAvailable": true
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "headerTitle": "Buttons",
+          "expandable": true,
+          "collapsed": true,
+          "formElements": [
+            {
+              "type": "selector-input",
+              "formKey": "fontChip",
+              "label": "Button font",
+              "labelPosition": "top",
+              "helperText": "Choose a font or use the Rise theme font. Default: inherited.",
+              "options": [
+                { "label": "Rise theme (inherited)", "value": "inherit" },
+                { "label": "Montserrat", "value": "Montserrat" },
+                { "label": "Open Sans", "value": "Open Sans" },
+                { "label": "Lato", "value": "Lato" },
+                { "label": "Roboto", "value": "Roboto" },
+                { "label": "Nunito", "value": "Nunito" },
+                { "label": "Poppins", "value": "Poppins" },
+                { "label": "Inter", "value": "Inter" }
+              ]
+            },
+            {
+              "type": "slider",
+              "formKey": "sizeChip",
+              "label": "Button font size (rem)",
+              "labelPosition": "top",
+              "minValue": 1,
+              "maxValue": 3,
+              "stepSize": 0.1,
+              "maxFractionDigits": 1,
+              "helperText": "Size in rem (10px base). Default: 1.8."
+            },
+            {
+              "type": "color-input",
+              "formKey": "colorCyan",
+              "label": "Primary colour",
+              "labelPosition": "top",
+              "helperText": "Start of the track gradient and button hover.",
+              "isClearColorAvailable": true
+            },
+            {
+              "type": "color-input",
+              "formKey": "colorRed",
+              "label": "Accent colour",
+              "labelPosition": "top",
+              "helperText": "End of the gradient, marker, and active button.",
+              "isClearColorAvailable": true
+            },
+            {
+              "type": "color-input",
+              "formKey": "colorChip",
+              "label": "Button text colour",
+              "labelPosition": "top",
+              "helperText": "Text colour of the level buttons (default state).",
+              "isClearColorAvailable": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Persistence & sharing",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "toggle-input",
+          "formKey": "enableStorage",
+          "label": "Enable localStorage persistence",
+          "helperText": "If enabled, the learner's response is remembered between sessions. Disable for practice activities without memorization."
+        },
+        {
+          "type": "text-input",
+          "formKey": "storageKey",
+          "label": "localStorage key",
+          "placeholder": "sm_influence_value",
+          "labelPosition": "top",
+          "helperText": "Unique identifier to store the learner's response. Change it if you use multiple instances of this activity in the same course."
+        },
+        {
+          "type": "text-input",
+          "formKey": "sharedKey",
+          "label": "Shared answer key (cross-instance)",
+          "labelPosition": "top",
+          "helperText": "Optional. Use the SAME key on two placements so a blank one pre-fills with the other's answer. Empty = independent."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "LMS tracking",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "toggle-input",
+          "formKey": "enableTracking",
+          "label": "Enable LMS tracking",
+          "helperText": "Off by default. When on, the learner's selected level is recorded to the LMS (SCORM/xAPI) and read back to restore it. Completion is unaffected either way. Note: some LMS setups accept the write but cannot read interactions back."
+        },
+        {
+          "type": "message",
+          "message": "Each placement of this activity is tracked separately by the LMS (per-block scope), so a shared identifier does not mix data across lessons. This id mainly controls how the interaction is labelled in LMS/LRS reports.",
+          "appearance": "info"
+        },
+        {
+          "type": "text-input",
+          "formKey": "interactionId",
+          "label": "Interaction ID",
+          "placeholder": "confidence_scale_reflection",
+          "labelPosition": "top",
+          "helperText": "LMS identifier for this reflection. Letters, numbers, underscores only. Use a distinct id per instance (e.g. reflection_module1).",
+          "visibilityCondition": {
+            "operator": "and",
+            "conditions": [
+              {
+                "fieldPath": "$form.enableTracking",
+                "fieldType": "boolean",
+                "condition": { "operator": "eq", "matchValue": true }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,519 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fill in the Blanks</title>
+  
+  <style>
+    body {
+      font-family: inherit;
+      color: inherit;
+      padding: 32px 24px 40px;
+      line-height: 1.7;
+    }
+
+    #app {
+    }
+
+    .instruction {
+      font-size: 1.15rem;
+      margin-bottom: 16px;
+    }
+    .instruction p { margin: 0 0 0.5em; }
+    .instruction p:last-child { margin-bottom: 0; }
+
+    /* Passage */
+    .passage {
+      font-size: 1rem;
+      line-height: 2;
+      margin-bottom: 32px;
+    }
+    .passage p { margin: 0 0 1.2em; }
+    .passage p:last-child { margin-bottom: 0; }
+
+    /* Blank inline wrapper */
+    .blank-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+
+    /* Status icon before the select */
+    .blank-icon {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .blank-icon.show { display: flex; }
+    .blank-icon.correct { background: var(--color-correct, #2d9e5f); color: #fff; }
+    .blank-icon.incorrect { background: var(--color-incorrect, #d93f3f); color: #fff; }
+
+    /* The dropdown */
+    .blank-select {
+      padding: 4px 32px 4px 10px;
+      border: 2px solid #bbb;
+      border-radius: 20px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23555'/%3E%3C/svg%3E") no-repeat right 10px center;
+      background-size: 10px;
+      appearance: none;
+      -webkit-appearance: none;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: #1a1a2e;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+      min-width: 130px;
+    }
+    .blank-select:focus {
+      outline: none;
+      border-color: var(--mighty-theme-color, #5c6bc0);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--mighty-theme-color, #5c6bc0) 20%, transparent);
+    }
+    .blank-select:disabled {
+      cursor: default;
+    }
+    .blank-select.correct {
+      border-color: var(--color-correct, #2d9e5f);
+      background-color: var(--color-correct-bg, #edfbf3);
+      color: var(--color-correct-text, #1a6640);
+    }
+    .blank-select.incorrect {
+      border-color: var(--color-incorrect, #d93f3f);
+      background-color: var(--color-incorrect-bg, #fff0f0);
+      color: var(--color-incorrect-text, #9e2020);
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid #e0e0e0;
+      margin: 0 0 28px;
+    }
+
+    /* Overall feedback panel (Rise-style) */
+    .feedback-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 28px 20px;
+      background: #f5f5f5;
+      border-radius: 8px;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+    .feedback-panel.show { display: flex; }
+
+    .feedback-icon-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .feedback-icon-circle svg {
+      width: 22px;
+      height: 22px;
+    }
+    .feedback-icon-circle.pass { border-color: var(--color-correct, #2d9e5f); }
+    .feedback-icon-circle.pass svg { stroke: var(--color-correct, #2d9e5f); }
+    .feedback-icon-circle.fail { border-color: var(--color-incorrect, #d93f3f); }
+    .feedback-icon-circle.fail svg { stroke: var(--color-incorrect, #d93f3f); }
+
+    .feedback-heading {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .feedback-body {
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    /* Action area */
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      width: 170px;
+      height: 40px;
+      padding: 0;
+      justify-content: center;
+      border-radius: 100px;
+      border: 2.5px solid;
+      font-size: 0.88rem;
+      font-family: inherit;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--color-button, var(--mighty-theme-color, #5c6bc0));
+      border-color: var(--color-button, var(--mighty-theme-color, #5c6bc0));
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+
+    .btn-outline {
+      background: transparent;
+      border-color: #1a1a2e;
+      color: #1a1a2e;
+    }
+    .btn-outline:hover { background: rgba(0,0,0,0.05); }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #888;
+      font-size: 0.95rem;
+    }
+  </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+  <div id="app"></div>
+  <script>
+    const sdk = window.mightyInteractiveSdk;
+
+    sdk.onSdkReady(async () => {
+      // Helpers for colour manipulation
+      function hexToRgb(hex) {
+        const r = parseInt(hex.slice(1,3),16);
+        const g = parseInt(hex.slice(3,5),16);
+        const b = parseInt(hex.slice(5,7),16);
+        return {r,g,b};
+      }
+      function mixWithWhite(hex, amount = 0.12) {
+        const {r,g,b} = hexToRgb(hex);
+        const mix = (c) => Math.round(c + (255 - c) * (1 - amount));
+        return `rgb(${mix(r)},${mix(g)},${mix(b)})`;
+      }
+      function darken(hex, amount = 0.35) {
+        const {r,g,b} = hexToRgb(hex);
+        const d = (c) => Math.round(c * (1 - amount));
+        return `rgb(${d(r)},${d(g)},${d(b)})`;
+      }
+
+      const config = await sdk.state.getState({
+        passage: '<p>The mitochondria is the [[1]] of the cell. Plants produce energy through [[2]], while animals rely on [[3]] for the same purpose.</p>',
+        blanks: [
+          { correctAnswer: 'powerhouse', distractors: 'nucleus\nribosome\nvacuole' },
+          { correctAnswer: 'photosynthesis', distractors: 'respiration\nosmosis\nfermentation' },
+          { correctAnswer: 'cellular respiration', distractors: 'photosynthesis\ndiffusion\nosmosis' }
+        ],
+        passingScore: 70,
+        maxAttempts: 3,
+        requireCorrect: false,
+        passMessage: '',
+        failMessage: '',
+        labelInstruction: 'Fill in the missing words by selecting an option from the lists',
+        labelChoose: 'Choose…',
+        labelSubmit: 'Submit',
+        labelRetry: 'Take again',
+        labelCorrectHeading: 'Correct',
+        labelIncorrectHeading: 'Incorrect',
+        colorButton: null,
+        colorCorrect: null,
+        colorIncorrect: null
+      });
+
+      // Apply custom colours as CSS variables on the root element
+      const root = document.documentElement;
+      if (config.colorButton) {
+        root.style.setProperty('--color-button', config.colorButton);
+      }
+      if (config.colorCorrect) {
+        root.style.setProperty('--color-correct', config.colorCorrect);
+        root.style.setProperty('--color-correct-bg', mixWithWhite(config.colorCorrect));
+        root.style.setProperty('--color-correct-text', darken(config.colorCorrect));
+      }
+      if (config.colorIncorrect) {
+        root.style.setProperty('--color-incorrect', config.colorIncorrect);
+        root.style.setProperty('--color-incorrect-bg', mixWithWhite(config.colorIncorrect));
+        root.style.setProperty('--color-incorrect-text', darken(config.colorIncorrect));
+      }
+
+      const app = document.getElementById('app');
+      const blanks = (config.blanks || []).filter(b => b && b.correctAnswer);
+
+      if (!config.passage || blanks.length === 0) {
+        app.innerHTML = '<div class="empty-state">No passage or blanks configured yet.</div>';
+        sdk.markAsComplete();
+        return;
+      }
+
+      let attemptsTaken = 0;
+      const maxAttempts = config.maxAttempts ?? 3; // 0 = unlimited
+      const startTime = performance.now();
+
+      // Shuffle helper
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Build the passage, replacing [[n]] markers.
+      // The rich-text editor may encode [ as &#91; or &lbrack; — normalise first.
+      function normalisePassage(html) {
+        return html
+          .replace(/&#91;/g, '[')
+          .replace(/&#93;/g, ']')
+          .replace(/&lbrack;/g, '[')
+          .replace(/&rbrack;/g, ']');
+      }
+
+      function buildPassageHTML() {
+        let html = normalisePassage(config.passage);
+
+        blanks.forEach((blank, i) => {
+          // Match [[n]] literally
+          const marker = `[[${i + 1}]]`;
+          const distractors = (blank.distractors || '')
+            .split('\n').map(s => s.trim()).filter(Boolean);
+          const options = shuffle([blank.correctAnswer, ...distractors]);
+
+          const optionTags = options
+            .map(o => `<option value="${esc(o)}">${esc(o)}</option>`)
+            .join('');
+
+          const html_frag = [
+            `<span class="blank-wrap" data-blank="${i}">`,
+            `<span class="blank-icon" data-icon="${i}"></span>`,
+            `<select class="blank-select" data-index="${i}">`,
+            `<option value="">${esc(config.labelChoose || 'Choose…')}</option>`,
+            optionTags,
+            `</select>`,
+            `</span>`
+          ].join('');
+
+          html = html.split(marker).join(html_frag);
+        });
+
+        return html;
+      }
+
+      // SVG icons
+      const checkSVG = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      const crossSVG = `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+
+      app.innerHTML = `
+        <div class="passage">
+          <div class="instruction">${config.labelInstruction || 'Fill in the missing words by selecting an option from the lists'}</div>
+          ${buildPassageHTML()}
+        </div>
+        <hr class="divider">
+        <div class="feedback-panel" id="feedbackPanel">
+          <div class="feedback-icon-circle" id="feedbackIcon"></div>
+          <div class="feedback-heading" id="feedbackHeading"></div>
+          <div class="feedback-body" id="feedbackBody"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="submitBtn">${esc(config.labelSubmit || 'Submit')}</button>
+          <button class="btn btn-outline" id="retryBtn" style="display:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+            ${esc(config.labelRetry || 'Take again')}
+          </button>
+        </div>
+      `;
+
+      const submitBtn = document.getElementById('submitBtn');
+      const retryBtn = document.getElementById('retryBtn');
+      const feedbackPanel = document.getElementById('feedbackPanel');
+      const feedbackIcon = document.getElementById('feedbackIcon');
+      const feedbackHeading = document.getElementById('feedbackHeading');
+      const feedbackBody = document.getElementById('feedbackBody');
+
+      function getSelects() {
+        return Array.from(document.querySelectorAll('.blank-select'));
+      }
+
+      function evaluate() {
+        const selects = getSelects();
+        let correctCount = 0;
+
+        selects.forEach((sel, i) => {
+          const blank = blanks[i];
+          const isCorrect = sel.value.trim().toLowerCase() === blank.correctAnswer.trim().toLowerCase();
+          if (isCorrect) correctCount++;
+
+          const icon = document.querySelector(`[data-icon="${i}"]`);
+
+          sel.classList.remove('correct', 'incorrect');
+
+          if (isCorrect) {
+            sel.disabled = true;
+            sel.classList.add('correct');
+            icon.innerHTML = '✓';
+            icon.className = 'blank-icon show correct';
+          } else {
+            sel.disabled = true;
+            sel.classList.add('incorrect');
+            icon.innerHTML = '✕';
+            icon.className = 'blank-icon show incorrect';
+          }
+        });
+
+        return correctCount;
+      }
+
+      function showOverallFeedback(correctCount) {
+        const total = blanks.length;
+        const pct = Math.round((correctCount / total) * 100);
+        const passing = config.passingScore ?? 70;
+        const passed = pct >= passing;
+
+        feedbackPanel.className = 'feedback-panel show';
+        feedbackIcon.className = `feedback-icon-circle ${passed ? 'pass' : 'fail'}`;
+        feedbackIcon.innerHTML = passed ? checkSVG : crossSVG;
+        feedbackHeading.textContent = passed
+          ? (config.labelCorrectHeading || 'Correct')
+          : (config.labelIncorrectHeading || 'Incorrect');
+        feedbackBody.textContent = passed
+          ? (config.passMessage ?? '')
+          : (config.failMessage ?? '');
+
+        return passed;
+      }
+
+      submitBtn.addEventListener('click', async () => {
+        const selects = getSelects();
+        const unanswered = selects.filter(s => !s.disabled && s.value === '');
+        if (unanswered.length > 0) {
+          // Briefly highlight unanswered
+          unanswered.forEach(s => {
+            s.style.borderColor = 'orange';
+            setTimeout(() => s.style.borderColor = '', 1200);
+          });
+          return;
+        }
+
+        attemptsTaken++;
+        const correctCount = evaluate();
+        const passed = showOverallFeedback(correctCount);
+
+        submitBtn.style.display = 'none';
+
+        // Show retry if: not passed AND (unlimited attempts OR attempts remaining)
+        const attemptsRemaining = maxAttempts === 0 || attemptsTaken < maxAttempts;
+        if (!passed && attemptsRemaining) {
+          retryBtn.style.display = 'flex';
+        } else {
+          // No more attempts or passed — lock and complete
+          getSelects().forEach(s => s.disabled = true);
+          if (passed || !config.requireCorrect) sdk.markAsComplete();
+        }
+
+        // --- Tracking ---
+        if (sdk.tracking.isAvailable) {
+          const latency = `PT${Math.round((performance.now() - startTime) / 1000)}S`;
+          const total = blanks.length;
+          const selects = getSelects();
+          let correctCount = selects.filter((s,i) =>
+            s.value.trim().toLowerCase() === blanks[i].correctAnswer.trim().toLowerCase()
+          ).length;
+          const pct = correctCount / total;
+          const passing = (config.passingScore ?? 70) / 100;
+          const passed2 = pct >= passing;
+
+          // Per-blank interactions
+          for (let i = 0; i < blanks.length; i++) {
+            const sel = selects[i];
+            const blank = blanks[i];
+            const distractors = (blank.distractors || '')
+              .split('\n').map(s => s.trim()).filter(Boolean);
+            const allOptions = [blank.correctAnswer, ...distractors];
+            const safeId = (str) => str.toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 50);
+            await sdk.tracking.upsertInteraction({
+              interactionId: `blank_${i + 1}_attempt_${attemptsTaken}`,
+              type: 'choice',
+              description: `Blank ${i + 1}: ${blank.correctAnswer}`,
+              choices: allOptions.map(o => ({ id: safeId(o), description: o })),
+              correctResponse: [safeId(blank.correctAnswer)],
+              response: [safeId(sel.value || '')],
+              result: sel.value.trim().toLowerCase() === blank.correctAnswer.trim().toLowerCase() ? 'correct' : 'incorrect',
+              latency,
+              overridePreviousResult: true
+            });
+          }
+
+
+        }
+
+        // Scroll to reveal feedback + retry button
+        setTimeout(() => {
+          feedbackPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 50);
+      });
+
+      retryBtn.addEventListener('click', () => {
+        retryBtn.style.display = 'none';
+        // Scroll back up so the passage is visible
+        setTimeout(() => {
+          document.getElementById('app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+        feedbackPanel.className = 'feedback-panel';
+
+        const selects = getSelects();
+        selects.forEach((sel, i) => {
+          if (sel.classList.contains('incorrect')) {
+            // Re-enable incorrect blanks only
+            sel.disabled = false;
+            sel.value = '';
+            sel.classList.remove('incorrect');
+            sel.style.borderColor = '';
+            const icon = document.querySelector(`[data-icon="${i}"]`);
+            icon.className = 'blank-icon';
+            icon.innerHTML = '';
+          }
+        });
+
+        // Check if all blanks are already correct (edge case)
+        const remaining = selects.filter(s => !s.disabled);
+        if (remaining.length === 0) {
+          sdk.markAsComplete();
+          return;
+        }
+
+        submitBtn.style.display = 'flex';
+      });
+
+    });
+  </script>
+
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

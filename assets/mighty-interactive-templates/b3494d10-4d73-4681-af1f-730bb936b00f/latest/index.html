@@ -1,0 +1,1503 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organise into Stacks</title>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --pog-size: 100px;
+  --pog-size-stacked: 64px;
+  --pog-radius: 50%;
+  --stack-w: 160px;
+  --stack-min-h: 120px;
+  --accent: #6C63FF;
+  --bg: #f0ede8;
+  --felt: #d6c9b5;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  min-height: 800px;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 800px;
+}
+
+/* TOP BAR */
+#topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px 10px;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(4px);
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+#title-block { flex: 1; min-width: 0; }
+#game-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2a2520;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#game-instructions {
+  font-size: 13px;
+  color: #6b5e50;
+  margin-top: 2px;
+}
+
+#topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* SCORE COUNTER */
+#score-wrap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 80px;
+  background: #2a2520;
+  border-radius: 8px;
+  padding: 3px 10px 4px;
+  position: relative;
+  overflow: hidden;
+}
+#score-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a08060;
+  line-height: 1;
+  margin-bottom: 1px;
+}
+#score-display {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: #ffe066;
+  line-height: 1;
+  transition: color 0.1s;
+  font-family: 'Courier New', monospace;
+}
+#score-wrap.score-up #score-display { color: #88ffaa; }
+#score-wrap.score-down #score-display { color: #ff8888; }
+
+/* TIMER */
+#timer-wrap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  background: #2a2520;
+  border-radius: 8px;
+  padding: 3px 10px 4px;
+}
+#timer-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a08060;
+  line-height: 1;
+  margin-bottom: 1px;
+}
+#timer-display {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: #88ffcc;
+  line-height: 1;
+  font-family: 'Courier New', monospace;
+  transition: color 0.4s;
+}
+#timer-wrap.timer-warn #timer-display { color: #ffaa44; }
+#timer-wrap.timer-danger #timer-display { color: #ff5555; }
+
+#score-delta {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  pointer-events: none;
+  opacity: 0;
+  white-space: nowrap;
+}
+@keyframes delta-up {
+  0%   { opacity: 1; transform: translate(-50%, 0%); }
+  100% { opacity: 0; transform: translate(-50%, -120%); }
+}
+@keyframes delta-down {
+  0%   { opacity: 1; transform: translate(-50%, 0%); }
+  100% { opacity: 0; transform: translate(-50%, 60%); }
+}
+#score-delta.pop-up {
+  color: #88ffaa;
+  animation: delta-up 0.9s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+}
+#score-delta.pop-down {
+  color: #ff8888;
+  animation: delta-down 0.7s ease-in forwards;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0,0,0,0.15);
+  background: rgba(255,255,255,0.7);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  color: #4a3f35;
+  transition: background 0.15s, transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.95); }
+.icon-btn:active { transform: scale(0.93); }
+.icon-btn.muted { color: #aaa; }
+
+#submit-btn, #retry-btn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  height: 36px;
+  border-radius: 18px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+#submit-btn { background: #6C63FF; color: #fff; }
+#submit-btn:disabled { opacity: 0.45; cursor: default; }
+#submit-btn:not(:disabled):active { transform: scale(0.96); }
+#retry-btn { background: rgba(0,0,0,0.12); color: #2a2520; }
+#retry-btn:active { transform: scale(0.96); }
+
+/* FEEDBACK BANNER */
+#feedback-banner {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+#feedback-banner.success { background: #e6f9ed; color: #1a7a3a; display: flex; }
+#feedback-banner.fail { background: #fde8e8; color: #a02020; display: flex; }
+#feedback-banner .fb-icon { font-size: 20px; }
+
+/* PLAY AREA */
+#playfield-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 560px;
+}
+
+#playfield {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    color-mix(in srgb, var(--bg) 55%, white) 0%,
+    var(--bg) 100%
+  );
+}
+
+/* felt texture dots */
+#playfield::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(0,0,0,0.04) 1px, transparent 1px);
+  background-size: 18px 18px;
+  pointer-events: none;
+}
+
+/* STACKS */
+.stack {
+  position: absolute;
+  width: var(--stack-w);
+  min-height: var(--stack-min-h);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.55);
+  border: 2px dashed rgba(0,0,0,0.18);
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 10px;
+  cursor: default;
+}
+.stack.drag-over {
+  border-color: #6C63FF;
+  background: rgba(108,99,255,0.08);
+  transform: scale(1.04);
+}
+.stack.correct-flash { border-color: #22c55e !important; background: rgba(34,197,94,0.12) !important; }
+.stack.wrong-flash { border-color: #ef4444 !important; background: rgba(239,68,68,0.12) !important; }
+.stack.result-correct { border-color: #22c55e; border-style: solid; background: rgba(34,197,94,0.08); }
+.stack.result-wrong { border-color: #ef4444; border-style: solid; background: rgba(239,68,68,0.08); }
+
+.stack-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #5a4e44;
+  text-align: center;
+  padding: 0 8px 6px;
+  line-height: 1.2;
+}
+
+.stack-kbd {
+  display: none;
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #2a2520;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 0 #000;
+  z-index: 50;
+}
+.holding .stack-kbd { display: flex; }
+
+.stack-pogs {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 60px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 8px 10px;
+}
+
+.stack-result-badge {
+  display: none;
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 15px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  z-index: 20;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.stack.result-correct .stack-result-badge { display: flex; background: #22c55e; color: #fff; }
+.stack.result-wrong .stack-result-badge { display: flex; background: #ef4444; color: #fff; }
+
+/* POGS */
+.pog {
+  position: absolute;
+  width: var(--pog-size);
+  height: var(--pog-size);
+  border-radius: var(--pog-radius);
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+  z-index: 10;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+.pog-outer {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--pog-radius);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,0.9),
+    inset 0 -2px 4px rgba(0,0,0,0.12),
+    0 4px 12px rgba(0,0,0,0.2);
+  transition: box-shadow 0.2s;
+}
+
+.pog-inner {
+  width: calc(100% - 14px);
+  height: calc(100% - 14px);
+  border-radius: var(--pog-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 1px 1px 2px #fff4, inset -1px -1px 2px #0004;
+}
+
+.pog-text {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(0,0,0,0.75);
+  line-height: 1.2;
+  padding: 4px;
+  text-align: center;
+  word-break: break-word;
+  hyphens: auto;
+  max-width: 100%;
+}
+
+.pog-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--pog-radius);
+  position: absolute;
+  inset: 0;
+}
+
+/* Pog in playfield - scattered */
+.pog.on-field {
+  transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s;
+}
+
+/* Held pog */
+.pog.held {
+  z-index: 999;
+  cursor: grabbing;
+}
+.pog.held .pog-outer {
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,0.9),
+    inset 0 -2px 4px rgba(0,0,0,0.12),
+    0 16px 40px rgba(0,0,0,0.35),
+    0 0 0 1px #6C63FF;
+}
+
+@keyframes sway {
+  0%,100% { transform: rotate(-2deg) translateY(-4px); }
+  50% { transform: rotate(2deg) translateY(-4px); }
+}
+.pog.held.on-field {
+  animation: sway 1.8s ease-in-out infinite;
+}
+
+/* Tab-focused pog (not held) */
+.pog.tab-focused .pog-outer {
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,0.9),
+    inset 0 -2px 4px rgba(0,0,0,0.12),
+    0 4px 12px rgba(0,0,0,0.2),
+    0 0 0 1px #f59e0b;
+}
+
+/* Stacked pog - shrinks via transform/scale so text/image scale with it */
+.pog.stacked {
+  position: relative;
+  width: var(--pog-size);
+  height: var(--pog-size);
+  flex-shrink: 0;
+  transform: scale(0.62);
+  transform-origin: center center;
+  margin: calc(var(--pog-size) * -0.19);
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+}
+.pog.stacked .pog-outer {
+  box-shadow:
+    inset 0 1px 3px rgba(255,255,255,0.9),
+    inset 0 -1px 3px rgba(0,0,0,0.1),
+    0 2px 6px rgba(0,0,0,0.18);
+}
+.pog.stacked:hover {
+  transform: scale(0.7);
+  z-index: 5;
+}
+.pog.stacked:hover .pog-outer {
+  box-shadow:
+    inset 0 1px 3px rgba(255,255,255,0.9),
+    inset 0 -1px 3px rgba(0,0,0,0.1),
+    0 2px 6px rgba(0,0,0,0.18),
+    0 0 0 1px rgba(108,99,255,0.6);
+}
+
+@keyframes bounce-back {
+  0% { transform: scale(1.1); }
+  40% { transform: scale(0.94) translateY(6px); }
+  70% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+.pog.bounce { animation: bounce-back 0.5s cubic-bezier(0.36,0.07,0.19,0.97); }
+
+@keyframes pop-in {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pog.pop-in { animation: pop-in 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+
+/* MOBILE */
+@media (max-width: 600px) {
+  :root {
+    --pog-size: 80px;
+    --pog-size-stacked: 52px;
+    --stack-w: 130px;
+    --stack-min-h: 100px;
+  }
+  #game-title { font-size: 15px; }
+  #game-instructions { display: none; }
+  .stack-label { font-size: 11px; }
+  .pog-text { font-size: 9.5px; }
+}
+
+/* OVERLAY for complete */
+#complete-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+}
+#complete-overlay.show { display: flex; }
+.complete-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 36px 40px;
+  text-align: center;
+  max-width: 340px;
+  width: 90%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+  animation: pop-in 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.complete-icon { font-size: 52px; margin-bottom: 12px; }
+.complete-title { font-size: 22px; font-weight: 700; color: #2a2520; margin-bottom: 8px; }
+.complete-msg { font-size: 15px; color: #6b5e50; line-height: 1.5; }
+.complete-btn {
+  margin-top: 20px;
+  padding: 10px 28px;
+  border-radius: 20px;
+  border: none;
+  background: #6C63FF;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+
+<div id="app">
+  <div id="topbar">
+    <div id="title-block">
+      <div id="game-title">Organise into Stacks</div>
+      <div id="game-instructions"></div>
+    </div>
+    <div id="topbar-actions">
+      <div id="score-wrap" aria-label="Score" role="status">
+        <div id="score-label">Score</div>
+        <div id="score-display">000000</div>
+        <div id="score-delta"></div>
+      </div>
+      <div id="timer-wrap" aria-label="Time remaining" role="status">
+        <div id="timer-label">Time</div>
+        <div id="timer-display">00:00</div>
+      </div>
+      <button id="audio-btn" class="icon-btn" aria-label="Toggle audio" title="Toggle audio">🔊</button>
+      <button id="retry-btn" aria-label="Retry">↺ Retry</button>
+      <button id="submit-btn" disabled="" aria-label="Check answers">✓ Check</button>
+    </div>
+  </div>
+
+  <div id="feedback-banner">
+    <span class="fb-icon" id="fb-icon"></span>
+    <span id="fb-text"></span>
+  </div>
+
+  <div id="playfield-wrap">
+    <div id="playfield"></div>
+  </div>
+</div>
+
+<div id="complete-overlay">
+  <div class="complete-card">
+    <div class="complete-icon">🎉</div>
+    <div class="complete-title" id="complete-title">All sorted!</div>
+    <div class="complete-msg" id="complete-msg">Great job sorting everything correctly!</div>
+    <button class="complete-btn" id="complete-retry-btn">Play again</button>
+  </div>
+</div>
+
+<script>
+const sdk = window.mightyInteractiveSdk;
+
+/* ── Audio Engine ── */
+const Audio = (() => {
+  let ctx = null;
+  let enabled = true;
+  function getCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function play(type) {
+    if (!enabled) return;
+    try {
+      const c = getCtx();
+      const g = c.createGain();
+      g.connect(c.destination);
+      if (type === 'ding') {
+        const o = c.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(880, c.currentTime);
+        o.frequency.exponentialRampToValueAtTime(1100, c.currentTime + 0.06);
+        g.gain.setValueAtTime(0.35, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.5);
+        o.connect(g); o.start(); o.stop(c.currentTime + 0.5);
+        const o2 = c.createOscillator();
+        o2.type = 'sine'; o2.frequency.value = 1320;
+        const g2 = c.createGain();
+        g2.gain.setValueAtTime(0.2, c.currentTime + 0.06);
+        g2.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.6);
+        o2.connect(g2); g2.connect(c.destination);
+        o2.start(c.currentTime + 0.06); o2.stop(c.currentTime + 0.6);
+      } else if (type === 'buzz') {
+        const o = c.createOscillator();
+        o.type = 'sawtooth'; o.frequency.value = 120;
+        g.gain.setValueAtTime(0.3, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.4);
+        o.connect(g); o.start(); o.stop(c.currentTime + 0.4);
+      } else if (type === 'tick') {
+        /* Quiet pinball-style tick for score incrementing */
+        const o = c.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = 1800 + Math.random() * 400;
+        g.gain.setValueAtTime(0.06, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.04);
+        o.connect(g); o.start(); o.stop(c.currentTime + 0.04);
+      } else if (type === 'pop') {
+        const buf = c.createBuffer(1, c.sampleRate * 0.12, c.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/d.length, 3);
+        const s = c.createBufferSource(); s.buffer = buf;
+        const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 800; f.Q.value = 0.5;
+        s.connect(f); f.connect(g);
+        g.gain.setValueAtTime(0.5, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.12);
+        s.start(); s.stop(c.currentTime + 0.12);
+      }
+    } catch(e) {}
+  }
+  function toggle() { enabled = !enabled; return enabled; }
+  function disable() { enabled = false; }
+  return { play, toggle, disable, isEnabled: () => enabled };
+})();
+
+/* ── State ── */
+let stacks = [];
+let pogs = [];
+let heldPog = null;
+let tabFocusedPog = null;
+let scoringMode = 'check-as-you-go';
+let submitted = false;
+let allowRetry = true;
+let scoreEnabled = false;
+let scoreDisplay = 0;   /* what is currently shown on screen */
+let scoreActual = 0;    /* the true accumulated score */
+let scoreAnimFrame = null;
+let scoreLastTick = 0;  /* frame counter for tick sound throttle */
+let timerInterval = null;
+let timerSecondsLeft = 0;
+let timerActive = false;
+let _timerInitialSeconds = 0;
+let _timerState = null;
+let timerStarted = false;
+
+/* Large randomised pastel palette - hues spread across the wheel, no two adjacent are similar */
+const PASTEL_PALETTE = [
+  '#FFB3B3','#FFD4A3','#FFF0A3','#B3F0C8','#A3D4FF','#C8B3FF',
+  '#FFB3E6','#B3FFE8','#D4FFB3','#FFB3D4','#B3C8FF','#FFE0B3',
+  '#B3FFB3','#FFB3FF','#B3EEFF','#FFD4B3','#C8FFB3','#FFB3C8',
+  '#D4B3FF','#B3FFD4','#FFE8B3','#B3B3FF','#FFD4D4','#D4FFD4'
+];
+
+function randomPastel(index) {
+  /* Shuffle by stepping through the palette with a large prime to avoid runs of similar hues */
+  return PASTEL_PALETTE[(index * 7) % PASTEL_PALETTE.length];
+}
+
+/* ── Build UI ── */
+function initGame(state) {
+  scoringMode = state.scoringMode || 'check-as-you-go';
+  allowRetry = state.allowRetry !== false;
+  // Pog size presets
+  const pogSizeMap = { small: '100px', medium: '120px', large: '150px' }; // small = original default
+  const pogSize = pogSizeMap[state.pogSize] || pogSizeMap.medium;
+  document.documentElement.style.setProperty('--pog-size', pogSize);
+
+  // Pog shape
+  const pogRadius = state.pogShape === 'square' ? '16px' : '50%';
+  document.documentElement.style.setProperty('--pog-radius', pogRadius);
+
+  // Timer
+  if (state.timerEnabled) {
+    _timerInitialSeconds = state.timerSeconds || 60;
+    _timerState = state;
+    timerSecondsLeft = _timerInitialSeconds;
+    document.getElementById('timer-wrap').style.display = 'flex';
+    renderTimer(timerSecondsLeft);
+    // Timer starts on first move, not here
+  }
+
+  // Sound
+  if (state.soundEnabled === false) {
+    Audio.disable();
+    document.getElementById('audio-btn').style.display = 'none';
+  }
+
+  if (state.bgColour) {
+    document.documentElement.style.setProperty('--bg', state.bgColour);
+  }
+  scoreEnabled = state.showScore === true;
+  score = 0;
+  scoreTarget = 0;
+  if (scoreEnabled) {
+    document.getElementById('score-wrap').style.display = 'flex';
+    renderScore(0);
+  } else {
+    document.getElementById('score-wrap').style.display = 'none';
+  }
+
+  document.getElementById('game-title').textContent = state.title || 'Organise into Stacks';
+  document.getElementById('game-instructions').textContent = state.instructions || 'Drag each item into the correct stack.';
+
+  stacks = (state.stacks || []).map((s, i) => ({
+    id: 'stack-' + i,
+    label: s.label || 'Stack ' + (i + 1),
+    colour: s.colour || null,
+    pogs: []
+  }));
+
+  // Build a lookup from stack $id → label for resolving optionsFrom values
+  const stackById = new Map((state.stacks || []).map(s => [s.$id, s.label]));
+
+  pogs = (state.items || []).map((item, i) => {
+    // stackLabel may be a $id (new) or a plain label string (legacy)
+    let correctStack = '';
+    if (item.stackLabel) {
+      correctStack = stackById.get(item.stackLabel) || item.stackLabel;
+    }
+    return {
+      id: 'pog-' + i,
+      label: item.label || '',
+      image: item.image || null,
+      correctStack,
+      colour: item.colour || randomPastel(i),
+      rotation: (Math.random() - 0.5) * 60,
+      el: null,
+      stackId: null
+    };
+  });
+
+  buildDOM();
+  scatterPogs();
+  updateSubmitBtn();
+
+  if (scoringMode === 'check-on-submit') {
+    document.getElementById('submit-btn').style.display = 'flex';
+    // retry shown only after Check is clicked
+  } else {
+    // check-as-you-go: retry shown only after completion
+  }
+
+  if (state.completeText) {
+    document.getElementById('complete-msg').textContent = state.completeText;
+  }
+  if (state.completeTitle) {
+    document.getElementById('complete-title').textContent = state.completeTitle;
+  }
+
+  document.getElementById('complete-retry-btn').onclick = () => {
+    document.getElementById('complete-overlay').classList.remove('show');
+    resetGame(state);
+  };
+  document.getElementById('retry-btn').onclick = () => {
+    document.getElementById('retry-btn').style.display = 'none';
+    resetGame(state);
+  };
+  document.getElementById('submit-btn').onclick = () => checkSubmit(state);
+  document.getElementById('audio-btn').onclick = () => {
+    const on = Audio.toggle();
+    document.getElementById('audio-btn').textContent = on ? '🔊' : '🔇';
+    document.getElementById('audio-btn').classList.toggle('muted', !on);
+  };
+
+  setupKeyboard();
+}
+
+function buildDOM() {
+  const pf = document.getElementById('playfield');
+  pf.innerHTML = '';
+
+  positionStacks();
+
+  stacks.forEach((st, i) => {
+    const el = document.createElement('div');
+    el.className = 'stack';
+    el.id = st.id;
+    el.dataset.stackId = st.id;
+    if (st.colour) el.style.borderColor = st.colour + '99';
+
+    const badge = document.createElement('div');
+    badge.className = 'stack-result-badge';
+    badge.id = 'badge-' + st.id;
+    el.appendChild(badge);
+
+    const kbd = document.createElement('div');
+    kbd.className = 'stack-kbd';
+    const sk = stackKey(i);
+    kbd.textContent = sk.label;
+    kbd.dataset.key = sk.key;
+    el.appendChild(kbd);
+
+    const lbl = document.createElement('div');
+    lbl.className = 'stack-label';
+    lbl.textContent = st.label;
+    if (st.colour) lbl.style.color = darkenColour(st.colour);
+    el.appendChild(lbl);
+
+    const pogsContainer = document.createElement('div');
+    pogsContainer.className = 'stack-pogs';
+    pogsContainer.id = 'pogs-' + st.id;
+    el.appendChild(pogsContainer);
+
+    pf.appendChild(el);
+    st.elRef = el;
+
+    el.addEventListener('click', () => onStackClick(st.id));
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drag-over'); });
+    el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+    el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('drag-over'); if (heldPog) dropPogIntoStack(heldPog, st.id); });
+  });
+
+  pogs.forEach(pog => {
+    const el = createPogEl(pog);
+    pog.el = el;
+    pf.appendChild(el);
+  });
+}
+
+function createPogEl(pog) {
+  const el = document.createElement('div');
+  el.className = 'pog on-field';
+  el.id = pog.id;
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('aria-label', 'Pog: ' + pog.label.replace(/<[^>]*>/g, ''));
+
+  const outer = document.createElement('div');
+  outer.className = 'pog-outer';
+
+  const inner = document.createElement('div');
+  inner.className = 'pog-inner';
+  inner.style.background = pog.colour;
+
+  if (pog.image && pog.image.url) {
+    const img = document.createElement('img');
+    img.className = 'pog-img';
+    img.src = pog.image.url;
+    img.alt = pog.label;
+    inner.appendChild(img);
+  }
+
+  const txt = document.createElement('div');
+  txt.className = 'pog-text';
+  txt.innerHTML = pog.label;
+  if (pog.image && pog.image.url) txt.style.display = 'none';
+  inner.appendChild(txt);
+
+  outer.appendChild(inner);
+  el.appendChild(outer);
+
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    /* If holding a pog and this pog is inside a stack, treat click as drop into that stack */
+    if (heldPog && heldPog !== pog && pog.stackId) {
+      dropPogIntoStack(heldPog, pog.stackId);
+      return;
+    }
+    onPogClick(pog);
+  });
+  el.addEventListener('focus', () => setTabFocus(pog));
+  /* Suppress native Space/Enter click-synthesis so document keydown handler owns it exclusively */
+  el.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') e.preventDefault();
+  });
+
+  return el;
+}
+
+/* ── Stack Positioning ── */
+function positionStacks() {
+  const pf = document.getElementById('playfield-wrap');
+  const W = pf.offsetWidth;
+  const H = pf.offsetHeight || 560;
+  const isMobile = W < 600;
+
+  const sw = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--stack-w')) || 160;
+  const sh = 130;
+  const margin = isMobile ? 10 : 20;
+
+  const n = stacks.length;
+  const positions = computeStackPositions(n, W, H, sw, sh, margin, isMobile);
+
+  stacks.forEach((st, i) => {
+    if (positions[i]) {
+      st.x = positions[i].x;
+      st.y = positions[i].y;
+    }
+  });
+}
+
+function computeStackPositions(n, W, H, sw, sh, margin, isMobile) {
+  return ringPositions(n, W, H, sw, sh, margin);
+}
+
+function ringPositions(n, W, H, sw, sh, margin) {
+  const positions = [];
+  const cx = W / 2;
+  const cy = H / 2;
+  const rx = W / 2 - sw / 2 - margin;
+  const ry = H / 2 - sh / 2 - margin;
+
+  for (let i = 0; i < n; i++) {
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const x = cx + rx * Math.cos(angle) - sw / 2;
+    const y = cy + ry * Math.sin(angle) - sh / 2;
+    positions.push({ x: Math.max(margin, Math.min(W - sw - margin, x)), y: Math.max(margin, Math.min(H - sh - margin, y)) });
+  }
+  return positions;
+}
+
+function applyStackPositions() {
+  stacks.forEach(st => {
+    if (st.elRef) {
+      st.elRef.style.left = st.x + 'px';
+      st.elRef.style.top = st.y + 'px';
+    }
+  });
+}
+
+/* ── Pog Scattering ── */
+function getPlayCenter() {
+  const pf = document.getElementById('playfield-wrap');
+  return { w: pf.offsetWidth, h: pf.offsetHeight || 560 };
+}
+
+function scatterPogs() {
+  const { w, h } = getPlayCenter();
+  const pogSize = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--pog-size')) || 100;
+
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const zone = Math.min(w, h) * 0.28;
+
+  pogs.forEach((pog, i) => {
+    if (pog.stackId) return;
+    const angle = (i / pogs.length) * Math.PI * 2 + Math.random() * 0.8;
+    const dist = zone * (0.3 + Math.random() * 0.7);
+    const x = Math.max(10, Math.min(w - pogSize - 10, cx + Math.cos(angle) * dist - pogSize / 2));
+    const y = Math.max(10, Math.min(h - pogSize - 10, cy + Math.sin(angle) * dist - pogSize / 2));
+    pog.x = x;
+    pog.y = y;
+    pog.rotation = (Math.random() - 0.5) * 56;
+    applyPogFieldPosition(pog);
+    if (pog.el.parentElement?.id !== 'playfield') {
+      document.getElementById('playfield').appendChild(pog.el);
+    }
+    pog.el.className = 'pog on-field';
+    pog.el.style.width = '';
+    pog.el.style.height = '';
+  });
+
+  positionStacks();
+  applyStackPositions();
+}
+
+function applyPogFieldPosition(pog) {
+  if (!pog.el) return;
+  pog.el.style.left = pog.x + 'px';
+  pog.el.style.top = pog.y + 'px';
+  pog.el.style.transform = `rotate(${pog.rotation}deg)`;
+}
+
+/* ── Interaction ── */
+function onPogClick(pog) {
+  if (heldPog === pog) {
+    dropPogBack(pog);
+    return;
+  }
+  if (heldPog) {
+    dropPogBack(heldPog);
+  }
+  pickUpPog(pog);
+}
+
+function pickUpPog(pog) {
+  if (!timerActive && timerStarted && document.getElementById('timer-wrap').style.display === 'flex') return;
+  // Start timer on first move
+  if (!timerStarted && _timerInitialSeconds > 0 && document.getElementById('timer-wrap').style.display === 'flex') {
+    timerStarted = true;
+    startTimer(_timerState);
+  }
+  Audio.play('pop');
+  heldPog = pog;
+  clearTabFocus();
+
+  const pf = document.getElementById('playfield');
+  if (!pog.el.classList.contains('on-field')) {
+    const oldStack = stacks.find(s => s.id === pog.stackId);
+    if (oldStack) {
+      oldStack.pogs = oldStack.pogs.filter(p => p.id !== pog.id);
+    }
+    pog.stackId = null;
+    const { w, h } = getPlayCenter();
+    const pogSize = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--pog-size')) || 100;
+    pog.x = w / 2 - pogSize / 2 + (Math.random() - 0.5) * 60;
+    pog.y = h / 2 - pogSize / 2 + (Math.random() - 0.5) * 60;
+    pog.rotation = 0;
+    pf.appendChild(pog.el);
+    pog.el.className = 'pog on-field held';
+    pog.el.style.width = '';
+    pog.el.style.height = '';
+    applyPogFieldPosition(pog);
+    updateSubmitBtn();
+  } else {
+    pog.el.classList.add('held');
+    pog.rotation = 0;
+    pog.el.style.transform = 'rotate(0deg)';
+  }
+
+  document.getElementById('app').classList.add('holding');
+  document.getElementById('playfield').addEventListener('click', onPlayfieldClick, { once: true });
+}
+
+function onPlayfieldClick(e) {
+  if (!heldPog) return;
+  const stackEl = e.target.closest('.stack');
+  if (stackEl) {
+    onStackClick(stackEl.dataset.stackId);
+    return;
+  }
+  dropPogBack(heldPog);
+}
+
+function dropPogBack(pog) {
+  Audio.play('pop');
+  pog.rotation = (Math.random() - 0.5) * 40;
+  pog.el.classList.remove('held');
+  pog.el.classList.add('bounce');
+  pog.el.style.transform = `rotate(${pog.rotation}deg)`;
+  setTimeout(() => pog.el.classList.remove('bounce'), 500);
+  heldPog = null;
+  document.getElementById('app').classList.remove('holding');
+}
+
+function onStackClick(stackId) {
+  if (!heldPog) return;
+  dropPogIntoStack(heldPog, stackId);
+}
+
+function dropPogIntoStack(pog, stackId) {
+  const stack = stacks.find(s => s.id === stackId);
+  if (!stack) return;
+
+  if (scoringMode === 'check-as-you-go') {
+    const correct = pog.correctStack.toLowerCase().trim() === stack.label.toLowerCase().trim();
+    if (correct) {
+      Audio.play('ding');
+      placePogInStack(pog, stack);
+      flashStack(stackId, 'correct');
+      addScore(100);
+      checkAllCorrect();
+    } else {
+      Audio.play('buzz');
+      flashStack(stackId, 'wrong');
+      addScore(-50);
+      document.getElementById('app').classList.remove('holding');
+      heldPog = null;
+      pog.rotation = (Math.random() - 0.5) * 50;
+      pog.el.classList.remove('held');
+      pog.el.classList.add('bounce');
+      pog.el.style.transform = `rotate(${pog.rotation}deg)`;
+      setTimeout(() => pog.el.classList.remove('bounce'), 500);
+      /* Re-focus this pog so Space/Enter immediately re-picks it up */
+      setTabFocus(pog);
+      pog.el.focus();
+    }
+  } else {
+    Audio.play('pop');
+    placePogInStack(pog, stack);
+    updateSubmitBtn();
+  }
+
+  document.getElementById('app').classList.remove('holding');
+  heldPog = null;
+}
+
+function placePogInStack(pog, stack) {
+  if (pog.stackId) {
+    const old = stacks.find(s => s.id === pog.stackId);
+    if (old) old.pogs = old.pogs.filter(p => p.id !== pog.id);
+  }
+  pog.stackId = stack.id;
+  if (!stack.pogs.find(p => p.id === pog.id)) stack.pogs.push(pog);
+
+  const container = document.getElementById('pogs-' + stack.id);
+  pog.el.className = 'pog stacked pop-in';
+  pog.el.style.left = '';
+  pog.el.style.top = '';
+  pog.el.style.transform = '';
+  pog.el.style.position = '';
+  container.appendChild(pog.el);
+  setTimeout(() => pog.el.classList.remove('pop-in'), 400);
+}
+
+function flashStack(stackId, type) {
+  const el = document.getElementById(stackId);
+  if (!el) return;
+  el.classList.add(type === 'correct' ? 'correct-flash' : 'wrong-flash');
+  setTimeout(() => el.classList.remove('correct-flash', 'wrong-flash'), 600);
+}
+
+/* ── Submit mode ── */
+function updateSubmitBtn() {
+  if (scoringMode !== 'check-on-submit') return;
+  const btn = document.getElementById('submit-btn');
+  const allPlaced = pogs.every(p => p.stackId !== null);
+  btn.disabled = !allPlaced || submitted;
+}
+
+function checkSubmit(state) {
+  submitted = true;
+  stopTimer();
+  document.getElementById('submit-btn').disabled = true;
+
+  let anyWrong = false;
+  stacks.forEach(st => {
+    const el = document.getElementById(st.id);
+    const badge = document.getElementById('badge-' + st.id);
+    const hasWrong = st.pogs.some(p => p.correctStack.toLowerCase().trim() !== st.label.toLowerCase().trim());
+    if (hasWrong) {
+      el.classList.add('result-wrong');
+      badge.textContent = '✕';
+      anyWrong = true;
+    } else if (st.pogs.length > 0) {
+      el.classList.add('result-correct');
+      badge.textContent = '✓';
+    }
+  });
+
+  /* Tally score for check-on-submit mode */
+  if (scoreEnabled) {
+    let correct = 0, incorrect = 0;
+    pogs.forEach(p => {
+      const st = stacks.find(s => s.id === p.stackId);
+      if (st && p.correctStack.toLowerCase().trim() === st.label.toLowerCase().trim()) correct++;
+      else incorrect++;
+    });
+    addScore(correct * 100 - incorrect * 50);
+  }
+
+  if (anyWrong) {
+    Audio.play('buzz');
+    showBanner('fail', '✕', state.failText || 'Some stacks have incorrect items. Try rearranging them.');
+    submitted = false;
+    document.getElementById('submit-btn').disabled = false;
+    if (allowRetry) document.getElementById('retry-btn').style.display = 'flex';
+    setTimeout(() => {
+      stacks.forEach(st => {
+        const el = document.getElementById(st.id);
+        el.classList.remove('result-wrong', 'result-correct');
+        document.getElementById('badge-' + st.id).textContent = '';
+      });
+      hideBanner();
+    }, 3000);
+  } else {
+    Audio.play('ding');
+    if (allowRetry) document.getElementById('retry-btn').style.display = 'flex';
+    setTimeout(() => showComplete(), 600);
+    sdk.markAsComplete();
+  }
+}
+
+function checkAllCorrect() {
+  const allCorrect = pogs.every(p => {
+    if (!p.stackId) return false;
+    const stack = stacks.find(s => s.id === p.stackId);
+    return stack && p.correctStack.toLowerCase().trim() === stack.label.toLowerCase().trim();
+  });
+  if (allCorrect && pogs.length > 0) {
+    stopTimer();
+    if (allowRetry) document.getElementById('retry-btn').style.display = 'flex';
+    setTimeout(() => {
+      showComplete();
+      sdk.markAsComplete();
+    }, 400);
+  }
+}
+
+function showComplete() {
+  document.getElementById('complete-overlay').classList.add('show');
+}
+
+function showBanner(type, icon, text) {
+  const b = document.getElementById('feedback-banner');
+  b.className = type;
+  document.getElementById('fb-icon').textContent = icon;
+  document.getElementById('fb-text').textContent = text;
+}
+function hideBanner() {
+  document.getElementById('feedback-banner').className = '';
+}
+
+/* ── Keyboard ── */
+function setupKeyboard() {
+  document.addEventListener('keydown', onKey);
+}
+
+function onKey(e) {
+  if (e.key === 'Tab') {
+    if (heldPog) { e.preventDefault(); return; }
+    e.preventDefault();
+    const fieldPogs = pogs.filter(p => !p.stackId);
+    if (!fieldPogs.length) return;
+    const cur = fieldPogs.findIndex(p => p === tabFocusedPog);
+    const dir = e.shiftKey ? -1 : 1;
+    const next = fieldPogs[(cur + dir + fieldPogs.length) % fieldPogs.length];
+    setTabFocus(next);
+    next.el.focus();
+    return;
+  }
+
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    if (heldPog) dropPogBack(heldPog);
+    return;
+  }
+
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault();
+    if (heldPog) {
+      /* Space/Enter while holding = drop back to field */
+      dropPogBack(heldPog);
+    } else if (tabFocusedPog) {
+      /* Space/Enter while a pog is focused = pick it up */
+      pickUpPog(tabFocusedPog);
+    }
+    return;
+  }
+
+  /* Number/letter keys drop held pog into matching stack */
+  if (heldPog) {
+    const pressed = e.key.toLowerCase();
+    const idx = stacks.findIndex((_, i) => stackKey(i).key === pressed);
+    if (idx !== -1) {
+      e.preventDefault();
+      dropPogIntoStack(heldPog, stacks[idx].id);
+    }
+  }
+}
+
+function setTabFocus(pog) {
+  if (tabFocusedPog && tabFocusedPog.el) tabFocusedPog.el.classList.remove('tab-focused');
+  tabFocusedPog = pog;
+  if (pog && pog.el) pog.el.classList.add('tab-focused');
+}
+function clearTabFocus() {
+  if (tabFocusedPog && tabFocusedPog.el) tabFocusedPog.el.classList.remove('tab-focused');
+  tabFocusedPog = null;
+}
+
+/* ── Timer ── */
+function startTimer(state) {
+  timerActive = true;
+  timerInterval = setInterval(() => {
+    timerSecondsLeft--;
+    renderTimer(timerSecondsLeft);
+    if (timerSecondsLeft <= 0) {
+      stopTimer();
+      onTimerExpired(state);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  timerActive = false;
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function renderTimer(secs) {
+  const s = Math.max(0, secs);
+  const m = Math.floor(s / 60);
+  const ss = s % 60;
+  const el = document.getElementById('timer-display');
+  const wrap = document.getElementById('timer-wrap');
+  if (!el) return;
+  el.textContent = String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  wrap.classList.remove('timer-warn', 'timer-danger');
+  if (s <= 10) wrap.classList.add('timer-danger');
+  else if (s <= 30) wrap.classList.add('timer-warn');
+}
+
+function onTimerExpired(state) {
+  // Lock all interaction
+  timerActive = false;
+  heldPog = null;
+  document.getElementById('app').classList.remove('holding');
+  pogs.forEach(p => { if (p.el) p.el.classList.remove('held'); });
+  Audio.play('buzz');
+  if (scoringMode === 'check-on-submit') {
+    checkSubmit(state);
+  } else {
+    // check-as-you-go: check whether all pogs are correctly placed
+    const allCorrect = pogs.every(p => {
+      if (!p.stackId) return false;
+      const stack = stacks.find(s => s.id === p.stackId);
+      return stack && p.correctStack.toLowerCase().trim() === stack.label.toLowerCase().trim();
+    });
+    if (allowRetry) document.getElementById('retry-btn').style.display = 'flex';
+    if (allCorrect && pogs.length > 0) {
+      setTimeout(() => { showComplete(); sdk.markAsComplete(); }, 400);
+    } else {
+      showBanner('fail', '✕', state.failText || 'Time\'s up! Not all items were correctly sorted.');
+    }
+  }
+}
+
+/* ── Score ── */
+function addScore(delta) {
+  if (!scoreEnabled) return;
+  const newActual = Math.max(0, scoreActual + delta);
+  const trueDelta = newActual - scoreActual; /* may differ from delta if floored at 0 */
+  scoreActual = newActual;
+  showScoreDelta(trueDelta || delta);       /* show original sign even if floored */
+  if (scoreAnimFrame) cancelAnimationFrame(scoreAnimFrame);
+  scoreLastTick = 0;
+  animateScore();
+}
+
+function showScoreDelta(delta) {
+  const el = document.getElementById('score-delta');
+  el.textContent = delta > 0 ? '+' + delta : String(delta);
+  el.className = '';
+  void el.offsetWidth;   /* restart animation */
+  el.className = delta > 0 ? 'pop-up' : 'pop-down';
+}
+
+function animateScore() {
+  const diff = scoreActual - scoreDisplay;
+  if (diff === 0) return;
+
+  /* Roll 3–8 units per frame — fast enough to feel pinball-y, slow enough to read */
+  const step = Math.sign(diff) * Math.min(Math.abs(diff), Math.max(3, Math.ceil(Math.abs(diff) * 0.08)));
+  scoreDisplay += step;
+  /* Clamp to target if we overshot */
+  if ((step > 0 && scoreDisplay > scoreActual) || (step < 0 && scoreDisplay < scoreActual)) {
+    scoreDisplay = scoreActual;
+  }
+
+  renderScore(scoreDisplay);
+
+  /* Tick every ~4 frames */
+  scoreLastTick++;
+  if (scoreLastTick % 4 === 0) Audio.play('tick');
+
+  if (scoreDisplay !== scoreActual) {
+    scoreAnimFrame = requestAnimationFrame(animateScore);
+  } else {
+    Audio.play('tick'); /* final tick on landing */
+  }
+}
+
+function renderScore(val) {
+  const el = document.getElementById('score-display');
+  if (!el) return;
+  el.textContent = String(Math.max(0, Math.round(val))).padStart(6, '0');
+}
+
+/* ── Reset ── */
+function resetGame(state) {
+  stopTimer();
+  timerStarted = false;
+  submitted = false;
+  heldPog = null;
+  tabFocusedPog = null;
+  hideBanner();
+  document.getElementById('complete-overlay').classList.remove('show');
+  document.getElementById('app').classList.remove('holding');
+  document.getElementById('submit-btn').disabled = false;
+
+  stacks.forEach(st => {
+    st.pogs = [];
+    const el = document.getElementById(st.id);
+    if (el) { el.classList.remove('result-wrong','result-correct','correct-flash','wrong-flash'); }
+    const badge = document.getElementById('badge-' + st.id);
+    if (badge) badge.textContent = '';
+    const cont = document.getElementById('pogs-' + st.id);
+    if (cont) cont.innerHTML = '';
+  });
+
+  pogs.forEach(p => {
+    p.stackId = null;
+    if (p.el) {
+      p.el.className = 'pog on-field';
+      p.el.style.cssText = '';
+      document.getElementById('playfield').appendChild(p.el);
+    }
+  });
+
+  scatterPogs();
+  if (scoringMode === 'check-on-submit') updateSubmitBtn();
+  // Reset timer display if enabled (starts again on first move)
+  if (document.getElementById('timer-wrap').style.display === 'flex') {
+    timerSecondsLeft = _timerInitialSeconds;
+    renderTimer(timerSecondsLeft);
+  }
+  if (scoreEnabled) {
+    if (scoreAnimFrame) cancelAnimationFrame(scoreAnimFrame);
+    scoreDisplay = 0;
+    scoreActual = 0;
+    scoreLastTick = 0;
+    renderScore(0);
+  }
+}
+
+/* ── Stack key assignments ── */
+/* Returns the keyboard key label and value for a given stack index (0-based) */
+function stackKey(index) {
+  if (index < 9) return { label: String(index + 1), key: String(index + 1) };
+  /* Beyond 9: use alphabet letters. Try to get locale-appropriate ordering via Intl.Collator */
+  const alpha = getAlphaKeys();
+  const letter = alpha[index - 9] || '';
+  return { label: letter.toUpperCase(), key: letter.toLowerCase() };
+}
+
+let _alphaCache = null;
+function getAlphaKeys() {
+  if (_alphaCache) return _alphaCache;
+  /* Base latin alphabet a-z */
+  const base = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  try {
+    /* Sort using the user's locale so regional letter ordering feels natural.
+       e.g. Swedish sorts å/ä/ö after z; Spanish historically sorted ch/ll. */
+    const collator = new Intl.Collator(navigator.language || 'en', { sensitivity: 'base' });
+    base.sort((a, b) => collator.compare(a, b));
+  } catch (e) { /* fall through with default order */ }
+  _alphaCache = base;
+  return _alphaCache;
+}
+
+/* ── Helpers ── */
+function darkenColour(hex) {
+  let c = hex.replace('#','');
+  if (c.length === 3) c = c.split('').map(x => x+x).join('');
+  const r = Math.max(0, parseInt(c.slice(0,2),16) - 80);
+  const g = Math.max(0, parseInt(c.slice(2,4),16) - 80);
+  const b = Math.max(0, parseInt(c.slice(4,6),16) - 80);
+  return `rgb(${r},${g},${b})`;
+}
+
+/* ── Init ── */
+sdk.onSdkReady(async () => {
+  const defaultState = {
+    title: 'Types of Medical Consent',
+    instructions: 'Sort each scenario into the correct type of consent.',
+    scoringMode: 'check-as-you-go',
+    pogShape: 'circle',
+    pogSize: 'small',
+    soundEnabled: true,
+    timerEnabled: false,
+    timerSeconds: 60,
+    allowRetry: true,
+    completeText: 'You\'ve correctly classified all consent scenarios!',
+    failText: 'Some stacks have incorrect items — try rearranging them.',
+    stacks: [
+      { label: 'Written', colour: '#7C83FD' },
+      { label: 'Verbal', colour: '#FF9F9F' },
+      { label: 'Express', colour: '#6FCFA0' },
+      { label: 'Implied', colour: '#FFD080' }
+    ],
+    items: [
+      { label: 'Signing a surgical consent form', stackLabel: 'Written' },
+      { label: 'Signing a research trial agreement', stackLabel: 'Written' },
+      { label: 'Completing a treatment consent document', stackLabel: 'Written' },
+      { label: 'Countersigning a procedure waiver', stackLabel: 'Written' },
+      { label: 'Saying "yes" to a blood test', stackLabel: 'Verbal' },
+      { label: 'Confirming you agree to an X-ray', stackLabel: 'Verbal' },
+      { label: 'Responding "OK" when offered medication', stackLabel: 'Verbal' },
+      { label: 'Nodding and saying yes to an ECG', stackLabel: 'Verbal' },
+      { label: 'Stating clearly you agree to treatment', stackLabel: 'Express' },
+      { label: 'Telling the doctor you want the surgery', stackLabel: 'Express' },
+      { label: 'Actively requesting a prescription', stackLabel: 'Express' },
+      { label: 'Rolling up your sleeve for an injection', stackLabel: 'Implied' },
+      { label: 'Opening your mouth for a throat swab', stackLabel: 'Implied' },
+      { label: 'Presenting your arm for a blood pressure cuff', stackLabel: 'Implied' },
+      { label: 'Lying down on the examination table', stackLabel: 'Implied' }
+    ]
+  };
+
+  const state = await sdk.state.getState(defaultState, 3000);
+  initGame(state);
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      scatterPogs();
+    }, 150);
+  });
+});
+</script>
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>

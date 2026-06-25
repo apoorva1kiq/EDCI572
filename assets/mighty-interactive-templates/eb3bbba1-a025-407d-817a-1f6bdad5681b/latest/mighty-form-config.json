@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "name": "Fill in the Blanks",
+  "formElements": [
+    {
+      "type": "message",
+      "message": "Use [[1]], [[2]], [[3]], etc. in your passage text to mark where blanks should appear. Then add a matching blank entry below for each marker.",
+      "appearance": "info"
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Passage",
+      "formElements": [
+        {
+          "type": "richtext-input",
+          "formKey": "labelInstruction",
+          "label": "Instruction text",
+          "helperText": "Shown above the passage. You can apply bold, italic, etc.",
+          "inputMinHeight": "80px"
+        },
+        {
+          "type": "richtext-input",
+          "formKey": "passage",
+          "label": "Passage text",
+          "helperText": "Write your passage here. Insert [[1]], [[2]], etc. where blanks should appear.",
+          "inputMinHeight": "180px"
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Blanks",
+      "formElements": [
+        {
+          "type": "collection-manager",
+          "formKey": "blanks",
+          "itemSingularLabel": "Blank",
+          "itemPluralLabel": "Blanks",
+          "itemTitleProperty": "correctAnswer",
+          "itemEditorFormElements": [
+            {
+              "type": "text-input",
+              "formKey": "correctAnswer",
+              "label": "Correct answer",
+              "helperText": "The word or phrase that fills this blank correctly."
+            },
+            {
+              "type": "textarea-input",
+              "formKey": "distractors",
+              "label": "Distractor options",
+              "rows": 3,
+              "helperText": "Enter one wrong option per line. These will appear alongside the correct answer in the dropdown."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Colours",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+        {
+          "type": "color-input",
+          "formKey": "colorButton",
+          "label": "Submit button colour",
+          "isClearColorAvailable": true,
+          "helperText": "Overrides the theme colour. Clear to restore theme default."
+        },
+        {
+          "type": "color-input",
+          "formKey": "colorCorrect",
+          "label": "Correct answer colour",
+          "isClearColorAvailable": true,
+          "helperText": "Border and background tint for correct answers. Clear to use default green."
+        },
+        {
+          "type": "color-input",
+          "formKey": "colorIncorrect",
+          "label": "Incorrect answer colour",
+          "isClearColorAvailable": true,
+          "helperText": "Border and background tint for incorrect answers. Clear to use default red."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Scoring & feedback",
+      "formElements": [
+        {
+          "type": "number-input",
+          "formKey": "passingScore",
+          "label": "Passing score (%)",
+          "minValue": 1,
+          "maxValue": 100,
+          "stepSize": 1,
+          "helperText": "Percentage of blanks the learner must answer correctly to pass (e.g. 80)."
+        },
+        {
+          "type": "number-input",
+          "formKey": "maxAttempts",
+          "label": "Attempts allowed",
+          "minValue": 0,
+          "stepSize": 1,
+          "helperText": "How many attempts the learner gets. Set to 0 for unlimited."
+        },
+        {
+          "type": "toggle-input",
+          "formKey": "requireCorrect",
+          "label": "Require correct answer to complete",
+          "helperText": "When off, the interaction completes on any submission."
+        },
+        {
+          "type": "text-input",
+          "formKey": "passMessage",
+          "label": "Pass message",
+          "helperText": "Shown when the learner meets the passing score."
+        },
+        {
+          "type": "text-input",
+          "formKey": "failMessage",
+          "label": "Fail message",
+          "helperText": "Shown when the learner does not meet the passing score."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "headerTitle": "Labels & language",
+      "expandable": true,
+      "collapsed": true,
+      "formElements": [
+
+        {
+          "type": "text-input",
+          "formKey": "labelChoose",
+          "label": "Dropdown placeholder",
+          "helperText": "Default option shown in each dropdown before selection."
+        },
+        {
+          "type": "text-input",
+          "formKey": "labelSubmit",
+          "label": "Submit button"
+        },
+        {
+          "type": "text-input",
+          "formKey": "labelRetry",
+          "label": "Retry button"
+        },
+        {
+          "type": "text-input",
+          "formKey": "labelCorrectHeading",
+          "label": "Correct heading",
+          "helperText": "Shown in the feedback panel when the learner passes."
+        },
+        {
+          "type": "text-input",
+          "formKey": "labelIncorrectHeading",
+          "label": "Incorrect heading",
+          "helperText": "Shown in the feedback panel when the learner fails."
+        }
+      ]
+    }
+  ]
+}

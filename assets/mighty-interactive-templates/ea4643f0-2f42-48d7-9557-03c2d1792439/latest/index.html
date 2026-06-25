@@ -1,0 +1,608 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <style id="mighty-reset-css">/* Basic reset - lowest priority */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; font-family: sans-serif; line-height: 1.5; }</style><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confidence Scale – Practice</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cess-blue:   #006CB6;
+      --cess-cyan:   #04C1F5;
+      --cess-red:    #F04F74;
+      --accent:      var(--cess-red);
+      --accent-weak: #FAB8C6;
+      --bg:          transparent;
+      --panel:       #FFFFFF;
+      --txt:         #222222;
+      --muted:       #6B7280;
+      --border:      #E5E7EB;
+      --white:       #FFFFFF;
+      --shadow:      rgba(0,0,0,0.12);
+      --focus:       var(--cess-cyan);
+    }
+
+    html { font-size: 10px; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+    }
+
+    .sm-wrap {
+      font-family: var(--font, inherit);
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 10px;
+      background: var(--bg);
+      color: var(--txt);
+    }
+
+    .sm-card {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    }
+
+    .sm-intro { margin-bottom: 28px; }
+    .sm-label {
+      font-family: var(--font-label, var(--font, inherit));
+      font-size: var(--size-label, 2.4rem);
+      font-weight: var(--weight-label, 700);
+      color: var(--color-label, var(--cess-blue));
+      margin-bottom: 8px;
+    }
+    .sm-question {
+      font-family: var(--font-question, inherit);
+      font-size: var(--size-question, var(--size-text, 1.8rem));
+      line-height: 1.6;
+      color: var(--color-question-text, #000000);
+    }
+
+    /* Track */
+    .sm-scale { position: relative; }
+    .sm-track {
+      position: relative;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: visible;
+      z-index: 1;
+    }
+    .sm-fill {
+      position: absolute;
+      left: 0; top: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cess-cyan), var(--cess-red));
+      border-radius: 999px;
+      transition: width .2s ease;
+    }
+    .sm-marker {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2.5px solid var(--cess-red);
+      box-shadow: 0 2px 8px var(--shadow);
+      z-index: 2;
+      cursor: grab;
+      transition: left .2s ease, box-shadow .12s ease, transform .12s ease;
+      touch-action: none;
+    }
+    .sm-marker:active {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    /* Invisible range */
+    .sm-range {
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      margin: 0;
+      height: 24px;
+      position: relative;
+    }
+    .sm-range::-webkit-slider-runnable-track { height: 0; }
+    .sm-range::-webkit-slider-thumb {
+      appearance: none;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      margin-top: -7px;
+    }
+    .sm-range::-moz-range-track { background: transparent; border: 0; height: 0; }
+    .sm-range::-moz-range-thumb {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .sm-range:focus-visible { outline: 3px solid var(--focus); border-radius: 12px; }
+
+    /* Chips */
+    .sm-labels {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+      position: relative;
+      z-index: 3;
+    }
+    .sm-chip {
+      font-family: var(--font-chip, var(--font, inherit));
+      font-size: var(--size-chip, 1.4rem);
+      font-weight: 600;
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      user-select: none;
+      color: var(--color-chip, var(--muted));
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .sm-chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px -8px var(--shadow);
+      border-color: var(--cess-cyan);
+      color: var(--cess-cyan);
+    }
+    .sm-chip[aria-pressed="true"] {
+      border-color: var(--cess-red);
+      color: var(--cess-red);
+      box-shadow: inset 0 0 0 1px var(--cess-red), 0 6px 12px -8px var(--shadow);
+    }
+
+    /* Feedback */
+    .sm-feedback {
+      font-family: var(--font-feedback, inherit);
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: var(--feedback-bg, #F0F8FF);
+      border-left: 4px solid var(--cess-blue);
+      font-size: var(--size-text, 1.8rem);
+      line-height: 1.6;
+      color: var(--color-feedback-text, #000000);
+      display: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .3s ease, transform .3s ease;
+    }
+    .sm-feedback.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      left: -10000px;
+      width: 1px; height: 1px;
+      overflow: hidden;
+    }
+  </style>
+<script id="mighty-interactive-sdk" src="../../../../mighty/sdk/v1/mighty-interactive-sdk.min.js"></script></head>
+<body>
+  <div class="sm-wrap">
+    <div class="sm-card">
+      <div class="sm-intro">
+        <div class="sm-label" id="smLabel"></div>
+        <div class="sm-question" id="smQuestion"></div>
+      </div>
+
+      <div class="sm-scale">
+        <div class="sm-track" id="smTrack" aria-hidden="true">
+          <div class="sm-fill" id="smFill"></div>
+          <div class="sm-marker" id="smMarker" aria-hidden="true"></div>
+        </div>
+        <input id="smRange" class="sm-range" type="range" min="1" step="1">
+        <div class="sm-labels" id="smLabels"></div>
+      </div>
+
+      <div class="sm-feedback" id="smFeedback" role="status" aria-live="polite"></div>
+      <div class="sr-only" aria-live="polite" id="smLive"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    /* ── Defaults (also seed data for the Mighty form) ── */
+    const DEFAULTS = {
+      sizeLabel:    2.4,
+      sizeQuestion: 1.8,
+      sizeText:     1.8,
+      sizeChip:     1.8,
+      weightLabel:  '700',
+      enableStorage: true,
+      enableFeedback: true,
+      showSlider: true,
+      fontLabel:  'inherit',
+      fontChip:   'inherit',
+      fontQuestion: 'inherit',
+      fontFeedback: 'inherit',
+      colorBlue:  '#006CB6',
+      colorCyan:  '#04C1F5',
+      colorRed:   '#F04F74',
+      colorLabel:      '#006CB6',
+      colorChip:       '#000000',
+      colorFeedbackBg: '#F0F8FF',
+      colorQuestionText: '#000000',
+      colorFeedbackText: '#000000',
+      label: "Title",
+      question: "In your view, to what extent is your practice influenced by the patient's cultural community or sexual orientation?",
+      interactionId: "confidence_scale_reflection",
+      sharedKey: "",
+      enableTracking: false,
+      storageKey: "sm_influence_value",
+      scaleItems: [
+        {
+          chipLabel: "Not at all",
+          feedback: "Your practice appears to be largely uninfluenced by these factors. That is a strong foundation — still, keep a reflective eye on your automatic responses."
+        },
+        {
+          chipLabel: "A little",
+          feedback: "It is normal for certain cultural or identity contexts to stand out more. Recognizing this influence is already an important step."
+        },
+        {
+          chipLabel: "Moderately",
+          feedback: "You perceive a moderate influence. This awareness is valuable for adjusting your posture and strengthening equitable care."
+        },
+        {
+          chipLabel: "A lot",
+          feedback: "A strong influence can sometimes bias clinical assessment. Training in cultural competencies may support your practice."
+        }
+      ]
+    };
+
+    /* ── SDK ─────────────────────────────────────────── */
+    const sdk = window.mightyInteractiveSdk;
+
+    sdk.registerTracking({
+      completion: { description: 'Completes when the learner selects a level for the first time.' },
+      tracking: { description: 'Records the learner\'s latest selected level as a likert interaction (confidence_scale_reflection); the newest selection overrides the previous one. Result is neutral — no correct answer.' },
+    });
+
+    sdk.onSdkReady(async () => {
+      const state = await sdk.state.getState(DEFAULTS);
+      init(state);
+    });
+
+    /* ── Initialization ──────────────────────────────── */
+    function init(state) {
+      /* Custom colours */
+      const colorBlue  = state.colorBlue  || '#006CB6';
+      const colorCyan  = state.colorCyan  || '#04C1F5';
+      const colorRed   = state.colorRed   || '#F04F74';
+      const colorLabel      = state.colorLabel      || '#006CB6';
+      const colorChip       = state.colorChip       || '#000000';
+      const colorFeedbackBg = state.colorFeedbackBg || '#F0F8FF';
+      const colorQuestionText = state.colorQuestionText || '#000000';
+      const colorFeedbackText = state.colorFeedbackText || '#000000';
+      const fontLabel     = state.fontLabel  || 'inherit';
+      const fontChip      = state.fontChip   || 'inherit';
+      const fontQuestion  = state.fontQuestion  || 'inherit';
+      const fontFeedback  = state.fontFeedback  || 'inherit';
+      const root = document.documentElement;
+      root.style.setProperty('--cess-blue',   colorBlue);
+      root.style.setProperty('--cess-cyan',   colorCyan);
+      root.style.setProperty('--cess-red',    colorRed);
+      root.style.setProperty('--color-label',       colorLabel);
+      root.style.setProperty('--color-chip',          colorChip);
+      root.style.setProperty('--feedback-bg',        colorFeedbackBg);
+      root.style.setProperty('--color-question-text', colorQuestionText);
+      root.style.setProperty('--color-feedback-text', colorFeedbackText);
+      root.style.setProperty('--size-label',    (state.sizeLabel    || 2.4) + 'rem');
+      root.style.setProperty('--size-question', ((state.sizeQuestion !== undefined && state.sizeQuestion !== null) ? state.sizeQuestion : 1.8) + 'rem');
+      root.style.setProperty('--size-text',     (state.sizeText     || 1.8) + 'rem');
+      root.style.setProperty('--weight-label',  state.weightLabel   || '700');
+      root.style.setProperty('--font',       'inherit');
+      root.style.setProperty('--font-label',  fontLabel === 'inherit' ? 'inherit' : `'${fontLabel}', sans-serif`);
+      root.style.setProperty('--font-chip',   fontChip  === 'inherit' ? 'inherit' : `'${fontChip}', sans-serif`);
+      root.style.setProperty('--font-question',  fontQuestion === 'inherit' ? 'inherit' : `'${fontQuestion}', sans-serif`);
+      root.style.setProperty('--font-feedback', fontFeedback === 'inherit' ? 'inherit' : `'${fontFeedback}', sans-serif`);
+      root.style.setProperty('--size-chip',   (state.sizeChip || 1.8) + 'rem');
+
+      /* Dynamic Google Fonts loading if needed */
+      const googleFonts = ['Montserrat','Open Sans','Lato','Roboto','Nunito','Poppins','Inter'];
+      [fontLabel, fontChip, fontQuestion, fontFeedback].forEach(f => {
+        if (f !== 'inherit' && googleFonts.includes(f)) {
+          const id = 'sm-gfont-' + f.replace(/\s+/g, '-').toLowerCase();
+          if (!document.getElementById(id)) {
+            const link = document.createElement('link');
+            link.id   = id;
+            link.rel  = 'stylesheet';
+            link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(f)}:wght@400;600;700&display=swap`;
+            document.head.appendChild(link);
+          }
+        }
+      });
+
+      // null = never configured → default ; "" = intentionally empty → hide
+      const label = (state.label !== null && state.label !== undefined)
+                      ? state.label
+                      : DEFAULTS.label;
+      const question   = state.question   || DEFAULTS.question;
+      const storageKey = state.storageKey || DEFAULTS.storageKey;
+      const rawTrackId    = (state.interactionId && state.interactionId.trim()) ? state.interactionId.trim() : DEFAULTS.interactionId;
+      const interactionId = rawTrackId.replace(/[^A-Za-z0-9_]/g, '_');
+      const sharedKey     = (state.sharedKey || '').trim().replace(/[^A-Za-z0-9_]/g, '_');
+      const enableTracking  = state.enableTracking === true;
+      const items      = (state.scaleItems && state.scaleItems.length >= 3)
+                          ? state.scaleItems
+                          : DEFAULTS.scaleItems;
+      if (state.scaleItems && state.scaleItems.length < 3) {
+        console.warn('[Scale] Minimum 3 levels required — displaying default levels.');
+      }
+
+      /* Text content */
+      const labelEl = document.getElementById('smLabel');
+      if (label && label.trim() !== '') {
+        labelEl.textContent = label;
+        labelEl.style.display = '';
+      } else {
+        labelEl.style.display = 'none';
+      }
+      document.getElementById('smQuestion').innerHTML = question;
+
+      /* DOM elements */
+      const range    = document.getElementById('smRange');
+      const track    = document.getElementById('smTrack');
+      const fill     = document.getElementById('smFill');
+      const marker   = document.getElementById('smMarker');
+      const live     = document.getElementById('smLive');
+      const feedback = document.getElementById('smFeedback');
+      const labelsEl = document.getElementById('smLabels');
+
+      const showSlider = state.showSlider !== false;
+      track.style.display = showSlider ? '' : 'none';
+      range.style.display = showSlider ? '' : 'none';
+
+      const itemCount  = items.length;
+      let   completed  = false;
+      let   userInteracted = false;
+      const startTime   = performance.now();
+
+      range.min   = '1';
+      range.max   = String(itemCount);
+      range.step  = '1';
+
+      /* Chip buttons */
+      let chips = [];
+      labelsEl.innerHTML = '';
+      items.forEach((item, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sm-chip';
+        btn.dataset.val = String(i + 1);
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = item.chipLabel || '';
+        labelsEl.appendChild(btn);
+        chips.push(btn);
+      });
+
+      /* Helpers */
+      function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+      function pct(v) {
+        if (itemCount <= 1) return 0;
+        return ((v - 1) / (itemCount - 1)) * 100;
+      }
+
+      function updateUI(v) {
+        const hasValue = Number.isFinite(v);
+        if (!hasValue) {
+          fill.style.width = '0%';
+          marker.style.left = '0%';
+          live.textContent = '';
+          chips.forEach(ch => ch.setAttribute('aria-pressed', 'false'));
+          return;
+        }
+
+        const p = pct(v);
+        fill.style.width  = p + '%';
+        marker.style.left = p + '%';
+        live.textContent  = v;
+        chips.forEach(ch =>
+          ch.setAttribute('aria-pressed', ch.dataset.val == v ? 'true' : 'false')
+        );
+      }
+
+      const enableFeedback = state.enableFeedback !== false;
+
+      function showFeedback(v) {
+        if (!enableFeedback) return;
+        const item = items[v - 1];
+        const txt  = item ? (item.feedback || '') : '';
+        feedback.innerHTML = txt;
+        feedback.classList.remove('visible');
+        void feedback.offsetWidth;
+        feedback.classList.add('visible');
+      }
+
+      function recordInteraction(v) {
+        if (!enableTracking) return;
+        if (!sdk.tracking?.isAvailable) return;
+        const latencyS = Math.max(1, Math.round((performance.now() - startTime) / 1000));
+        sdk.tracking.upsertInteraction({
+          interactionId: interactionId,
+          type:          'likert',
+          description:   question,
+          scale:         items.map((item, i) => ({ id: 'level_' + (i + 1), description: item.chipLabel || String(i + 1) })),
+          learnerResponse: 'level_' + v,
+          result:        'neutral',
+          latency:       'PT' + latencyS + 'S',
+          overridePreviousResult: true,
+        });
+      }
+
+      function notifyComplete(v) {
+        if (!completed) {
+          completed = true;
+          sdk.markAsComplete();
+        }
+        recordInteraction(v);
+        writeSharedHost(v);
+      }
+
+      /* localStorage persistence */
+      const enableStorage = state.enableStorage !== false;
+
+      /* Reset via ?reset=1 */
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('reset') === '1') {
+        if (enableStorage) localStorage.removeItem(storageKey);
+        completed = false;
+      }
+
+      /* Initial state: no selection, no feedback shown */
+      const defaultVal = Math.ceil(itemCount / 2);
+      range.value = defaultVal;
+
+      function apply(v, { notify = true } = {}) {
+        userInteracted = true;
+        v = clamp(Number(v) || defaultVal, 1, itemCount);
+        range.value = v;
+        updateUI(v);
+        if (enableStorage) localStorage.setItem(storageKey, v);
+        if (notify) {
+          showFeedback(v);
+          notifyComplete(v);
+        }
+      }
+
+      /* Drag interaction */
+      let dragging = false;
+      function valueFromClientX(clientX) {
+        const rect  = track.getBoundingClientRect();
+        const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
+        return 1 + Math.round(ratio * (itemCount - 1));
+      }
+      function startDrag(e) {
+        dragging = true;
+        const cx = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+        apply(valueFromClientX(cx));
+        e.preventDefault();
+      }
+      function moveDrag(e) {
+        if (!dragging) return;
+        const cx = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+        apply(valueFromClientX(cx), { notify: false });
+        e.preventDefault();
+      }
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        const v = Number(range.value);
+        showFeedback(v);
+        notifyComplete(v);
+        e.preventDefault();
+      }
+
+      if (showSlider) {
+        track.addEventListener('pointerdown',  startDrag);
+        window.addEventListener('pointermove', moveDrag);
+        window.addEventListener('pointerup',   endDrag);
+        track.addEventListener('touchstart',   startDrag, { passive: false });
+        window.addEventListener('touchmove',   moveDrag,  { passive: false });
+        window.addEventListener('touchend',    endDrag);
+        marker.addEventListener('pointerdown', startDrag);
+        marker.addEventListener('touchstart',  startDrag, { passive: false });
+      }
+
+      range.addEventListener('input', e => apply(e.target.value));
+
+      chips.forEach(ch => {
+        ch.addEventListener('click', () => apply(ch.dataset.val));
+        ch.addEventListener('keydown', e => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            apply(ch.dataset.val);
+          }
+        });
+      });
+
+      /* Init with a neutral state until first user action */
+      updateUI(null);
+      feedback.classList.remove('visible');
+      feedback.textContent = '';
+
+      /* Restore the learner's previous response: LMS first, localStorage fallback */
+      restorePrevious();
+
+      async function restorePrevious() {
+        if (params.get('reset') === '1') return;
+        let restored = null;
+
+        /* 1) This block's own answer in the LMS (block-scoped), only when tracking is enabled */
+        try {
+          if (enableTracking && sdk.tracking?.isAvailable) {
+            const prev = await sdk.tracking.getInteractions({ interactionId: interactionId });
+            if (prev && prev.length > 0 && prev[0].learnerResponse) {
+              const n = parseInt(String(prev[0].learnerResponse).replace('level_', ''), 10);
+              if (Number.isFinite(n)) restored = n;
+            }
+          }
+        } catch (e) {
+          /* LMS unavailable or read failed */
+        }
+
+        /* 2) This block's own answer in this iframe's localStorage (per-block storageKey) */
+        if (restored === null && enableStorage) {
+          const stored = parseInt(localStorage.getItem(storageKey), 10);
+          if (Number.isFinite(stored)) restored = stored;
+        }
+
+        /* 3) Seed from a linked instance (shared host-page localStorage) */
+        if (restored === null && sharedKey) {
+          const n = parseInt(await readSharedHost(), 10);
+          if (Number.isFinite(n)) restored = n;
+        }
+
+        /* Abort if the learner already started answering while we were waiting */
+        if (restored === null || userInteracted) return;
+        restored = clamp(restored, 1, itemCount);
+        range.value = restored;
+        updateUI(restored);
+        showFeedback(restored);
+        completed = true;
+      }
+
+      function sharedHostKey() { return 'mighty_shared_' + sharedKey; }
+
+      function readSharedHost() {
+        return new Promise(resolve => {
+          let done = false;
+          const finish = (val) => { if (!done) { done = true; resolve(val); } };
+          try {
+            sdk.runOnHost({
+              code: "try { return localStorage.getItem('" + sharedHostKey() + "'); } catch (e) { return null; }",
+              callback: finish,
+            });
+          } catch (e) { finish(null); }
+          setTimeout(() => finish(null), 800);
+        });
+      }
+
+      function writeSharedHost(v) {
+        if (!sharedKey) return;
+        try {
+          sdk.runOnHost({ code: "try { localStorage.setItem('" + sharedHostKey() + "', '" + v + "'); } catch (e) {}" });
+        } catch (e) { /* no-op in preview */ }
+      }
+    }
+  })();
+  </script>
+
+
+<link rel="stylesheet" href="../../../../mighty/mighty-additional-fonts.css"><link rel="stylesheet" href="../../../../mighty/mighty-global-styles.css"><link rel="stylesheet" href="../../../../mighty/mighty-interactive-body-font.css"></body></html>
