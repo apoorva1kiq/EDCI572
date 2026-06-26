@@ -1,0 +1,27 @@
+{
+  "version": "3.119.37125.0",
+  "course_id": "6pPl4RVN555",
+  "title": "Storyline interactions_EDCI 57200",
+  "thumbnail": "story_content/thumbnail.jpg",
+  "scenes": [
+    {
+      "title": "Intro Scene"
+    }
+  ],
+  "slides": [
+    {
+      "id": "6PVezyWrU2I",
+      "title": "Drag and Drop",
+      "scene_index": "1.1"
+    }
+  ],
+  "player": {
+    "name": "unified",
+    "width": 1300,
+    "height": 791
+  },
+  "stage": {
+    "width": 1280,
+    "height": 720
+  }
+}
